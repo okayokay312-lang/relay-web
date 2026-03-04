@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RELAY — 継承設計プラットフォーム</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F5F0;--bg2:#EFEDE6;--w:#FFFFFF;--br:#E2DDD5;--ac:#2C6E5A;--acm:#4A9478;--acl:#E8F2EE;--go:#B8860B;--gol:#FBF3E3;--tx:#1C1917;--tm:#57534E;--tl:#A8A29E}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--tx);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.rev{opacity:0;transform:translateY(26px);transition:opacity .65s ease,transform .65s ease}
+.rev.vis{opacity:1;transform:translateY(0)}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(247,245,240,.93);backdrop-filter:blur(12px);border-bottom:1px solid var(--br);padding:0 5%;display:flex;align-items:center;justify-content:space-between;height:64px}
+.nmark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--ac),var(--acm));display:flex;align-items:center;justify-content:center;font-family:'Lora',serif;font-size:15px;font-weight:700;color:#fff;box-shadow:0 2px 8px rgba(44,110,90,.28)}
+.nlogo{display:flex;align-items:center;gap:10px}
+.nname{font-family:'Lora',serif;font-size:18px;font-weight:600}
+.nsub{font-size:11px;color:var(--tl);letter-spacing:.06em;margin-top:1px}
+.nbtn{background:var(--ac);color:#fff;padding:9px 22px;border-radius:8px;font-size:13px;font-weight:600;border:none;cursor:pointer;font-family:'Outfit',sans-serif;box-shadow:0 2px 10px rgba(44,110,90,.25);transition:all .2s}
+.nbtn:hover{background:var(--acm);transform:translateY(-1px)}
+
+/* HERO */
+#hero{min-height:100vh;padding:120px 5% 80px;display:flex;align-items:center;position:relative;overflow:hidden;isolation:isolate}
+.hc1{position:absolute;width:600px;height:600px;top:-100px;right:-200px;border-radius:50%;background:radial-gradient(circle,rgba(44,110,90,.07),transparent 70%);pointer-events:none}
+.hc2{position:absolute;width:400px;height:400px;bottom:-100px;left:-100px;border-radius:50%;background:radial-gradient(circle,rgba(184,134,11,.06),transparent 70%);pointer-events:none}
+.hi{max-width:1100px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 420px;gap:60px;align-items:center}
+.ey{display:inline-flex;align-items:center;gap:8px;background:var(--acl);border:1px solid rgba(44,110,90,.2);color:var(--ac);border-radius:99px;padding:5px 14px;font-size:12px;font-weight:600;letter-spacing:.07em;margin-bottom:24px;animation:fadeUp .6s ease .1s both}
+.eydot{width:6px;height:6px;border-radius:50%;background:var(--ac)}
+h1{font-family:'Lora',serif;font-size:clamp(38px,5vw,58px);font-weight:700;line-height:1.2;margin-bottom:22px;animation:fadeUp .6s ease .2s both}
+h1 em{font-style:italic;color:var(--ac)}
+.lead{font-size:17px;color:var(--tm);line-height:1.9;margin-bottom:34px;font-weight:300;animation:fadeUp .6s ease .3s both}
+.hbtns{display:flex;gap:12px;flex-wrap:wrap;animation:fadeUp .6s ease .4s both}
+.bp{background:var(--ac);color:#fff;padding:15px 28px;border-radius:10px;font-size:15px;font-weight:600;border:none;cursor:pointer;box-shadow:0 4px 18px rgba(44,110,90,.3);transition:all .2s;font-family:'Outfit',sans-serif;display:inline-flex;align-items:center;gap:8px}
+.bp:hover{background:var(--acm);transform:translateY(-2px)}
+.bs{background:transparent;color:var(--tx);padding:15px 24px;border-radius:10px;font-size:15px;font-weight:500;border:1.5px solid var(--br);cursor:pointer;transition:all .2s;font-family:'Outfit',sans-serif}
+.bs:hover{border-color:var(--ac);color:var(--ac);background:var(--acl)}
+.hst{display:flex;gap:28px;margin-top:38px;padding-top:30px;border-top:1px solid var(--br);animation:fadeUp .6s ease .5s both}
+.stn{font-family:'Lora',serif;font-size:28px;font-weight:700}
+.stl{font-size:12px;color:var(--tl);margin-top:2px}
+.phonewrap{animation:fadeUp .8s ease .3s both}
+.phone{background:#fff;border-radius:26px;box-shadow:0 22px 60px rgba(0,0,0,.12),0 0 0 1px var(--br);overflow:hidden;animation:float 5s ease-in-out infinite}
+.pbar{background:#fff;padding:13px 17px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--br)}
+.pav{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--acm));display:flex;align-items:center;justify-content:center;font-family:'Lora',serif;font-weight:700;color:#fff;font-size:12px;flex-shrink:0}
+.pbn{font-size:13px;font-weight:600}
+.pbs{font-size:10px;color:var(--tl)}
+.ponl{width:7px;height:7px;border-radius:50%;background:#4ade80}
+.pchat{padding:13px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.aib{display:flex;gap:8px}
+.aibbl{background:#fff;border:1px solid var(--br);border-radius:4px 12px 12px 12px;padding:9px 12px;font-size:12px;line-height:1.6;max-width:82%}
+.usrb{display:flex;justify-content:flex-end}
+.usrbl{background:var(--ac);color:#fff;border-radius:12px 4px 12px 12px;padding:9px 12px;font-size:12px;line-height:1.6;max-width:76%}
+.pchoices{padding:0 13px 12px;display:flex;flex-direction:column;gap:5px;background:var(--bg)}
+.pch{background:#fff;border:1.5px solid var(--br);border-radius:9px;padding:8px 11px;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:500}
+.pch.s{border-color:var(--ac);background:var(--acl);color:var(--ac)}
+.pconf{padding:9px 13px 13px;background:var(--bg)}
+.pcbtn{background:var(--ac);color:#fff;border-radius:8px;padding:10px;text-align:center;font-size:13px;font-weight:600}
+
+/* SECTION SHARED */
+.slbl{font-size:11px;letter-spacing:.14em;font-weight:600;display:inline-block;margin-bottom:16px;padding:4px 12px;border-radius:4px}
+.slbl.dk{background:var(--acl);color:var(--ac)}
+.slbl.lt{background:rgba(255,255,255,.08);color:rgba(255,255,255,.6)}
+.sh2{font-family:'Lora',serif;font-size:clamp(26px,3.5vw,42px);font-weight:700;line-height:1.3;margin-bottom:14px}
+.ssub{font-size:16px;color:var(--tm);line-height:1.8;font-weight:300;max-width:520px;margin:0 auto}
+
+/* PROBLEM */
+#prob{padding:100px 5%;background:linear-gradient(135deg,#1C1917 60%,#2C3B2E);color:#fff;overflow:hidden;position:relative}
+.prbi{max-width:1100px;margin:0 auto}
+.prbh2{font-family:'Lora',serif;font-size:clamp(28px,4vw,44px);font-weight:700;line-height:1.3;margin-bottom:16px}
+.prbh2 em{font-style:italic;color:rgba(200,225,210,.9)}
+.prbsub{font-size:16px;color:rgba(255,255,255,.58);line-height:1.8;margin-bottom:50px;font-weight:300}
+.prbg{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.prbc{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:28px;transition:background .2s}
+.prbc:hover{background:rgba(255,255,255,.08)}
+.prbic{font-size:28px;margin-bottom:12px}
+.prbch{font-size:16px;font-weight:600;margin-bottom:9px;line-height:1.4}
+.prbcp{font-size:13.5px;color:rgba(255,255,255,.52);line-height:1.8}
+
+/* WHAT */
+#what{padding:110px 5%;background:#fff}
+.whati{max-width:1100px;margin:0 auto}
+.whatg{display:grid;grid-template-columns:1fr 1fr;gap:76px;align-items:center}
+.whlbl{font-size:11px;letter-spacing:.12em;color:var(--ac);font-weight:600;margin-bottom:13px}
+.whh2{font-family:'Lora',serif;font-size:clamp(26px,3.5vw,40px);font-weight:700;line-height:1.3;margin-bottom:17px}
+.whh2 strong{color:var(--ac)}
+.whp{font-size:15px;color:var(--tm);line-height:1.9;margin-bottom:13px;font-weight:300}
+.tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:24px}
+.tag{padding:6px 13px;border-radius:99px;font-size:12px;font-weight:600;background:var(--acl);color:var(--ac);border:1px solid rgba(44,110,90,.14)}
+.cmp{background:var(--bg);border-radius:18px;overflow:hidden;border:1px solid var(--br);box-shadow:0 4px 18px rgba(0,0,0,.07)}
+.cmph{display:grid;grid-template-columns:1fr 1fr}
+.cmphc{padding:14px 17px;font-size:12px;font-weight:700;letter-spacing:.08em;text-align:center}
+.cmphc.old{background:#F4EFE8;color:var(--tl)}
+.cmphc.new{background:var(--ac);color:#fff}
+.cmpr{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--br)}
+.cmprc{padding:12px 17px;font-size:13px;text-align:center;line-height:1.5}
+.cmprc.old{background:#fff;color:var(--tl)}
+.cmprc.new{background:var(--acl);color:var(--ac);font-weight:500}
+
+/* HOW */
+#how{padding:110px 5%;background:var(--bg)}
+.howi{max-width:1100px;margin:0 auto;text-align:center}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:52px;position:relative}
+.steps::before{content:'';position:absolute;top:36px;left:calc(16.66% + 13px);right:calc(16.66% + 13px);height:1px;background:linear-gradient(90deg,var(--br),var(--ac),var(--br))}
+.step{background:#fff;border-radius:18px;padding:28px 20px;border:1px solid var(--br);text-align:center;position:relative;z-index:1;box-shadow:0 1px 4px rgba(0,0,0,.05);transition:all .22s}
+.step:hover{box-shadow:0 6px 22px rgba(0,0,0,.09);transform:translateY(-4px)}
+.stepn{width:52px;height:52px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-family:'Lora',serif;font-size:20px;font-weight:700}
+.sn1{background:var(--acl);color:var(--ac);border:2px solid rgba(44,110,90,.2)}
+.sn2{background:var(--gol);color:var(--go);border:2px solid rgba(184,134,11,.2)}
+.sn3{background:var(--ac);color:#fff;box-shadow:0 4px 13px rgba(44,110,90,.3)}
+.stepic{font-size:26px;margin-bottom:11px}
+.steph{font-size:16px;font-weight:700;margin-bottom:9px}
+.stepp{font-size:13px;color:var(--tm);line-height:1.8}
+.stept{display:inline-block;margin-top:12px;font-size:11px;font-weight:600;padding:3px 10px;border-radius:4px;background:var(--bg);color:var(--tl)}
+
+/* FEATURES */
+#feat{padding:110px 5%;background:#fff}
+.feati{max-width:1100px;margin:0 auto}
+.featg{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:52px}
+.fc{background:var(--bg);border:1px solid var(--br);border-radius:18px;padding:28px;transition:all .22s}
+.fc:hover{background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.08);border-color:rgba(44,110,90,.18)}
+.fc.big{grid-column:span 2;background:linear-gradient(135deg,var(--ac) 0%,var(--acm) 100%);color:#fff;border-color:transparent;display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center}
+.fic{width:48px;height:48px;border-radius:12px;margin-bottom:15px;display:flex;align-items:center;justify-content:center;font-size:21px}
+.fic.g{background:var(--acl)}.fic.y{background:var(--gol)}.fic.w{background:rgba(255,255,255,.15)}
+.fch{font-size:18px;font-weight:700;margin-bottom:9px}
+.fcp{font-size:13.5px;color:var(--tm);line-height:1.8}
+.big .fcp{color:rgba(255,255,255,.72)}
+.fcul{list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:13px}
+.fcul li{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;color:rgba(255,255,255,.82);line-height:1.5}
+.fcul li::before{content:'✓';width:17px;height:17px;background:rgba(255,255,255,.16);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;margin-top:1px}
+.tlvis{background:rgba(255,255,255,.1);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.tlr{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:7px;padding:8px 10px}
+.tld{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.tlph{font-size:10px;font-weight:600;opacity:.74;width:64px;flex-shrink:0}
+.tltk{font-size:11.5px;opacity:.88;flex:1}
+.tlow{font-size:10px;background:rgba(255,255,255,.14);border-radius:99px;padding:2px 7px;flex-shrink:0}
+
+/* PRICING */
+#price{padding:110px 5%;background:var(--bg)}
+.pricei{max-width:1100px;margin:0 auto;text-align:center}
+.priceg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:52px;text-align:left}
+.pcard{background:#fff;border:1.5px solid var(--br);border-radius:18px;padding:28px;position:relative;overflow:hidden;transition:all .22s}
+.pcard:hover{box-shadow:0 12px 38px rgba(0,0,0,.1);transform:translateY(-4px)}
+.pcard.rec{border-color:var(--ac);box-shadow:0 6px 28px rgba(44,110,90,.14)}
+.pbadge{position:absolute;top:17px;right:17px;background:var(--ac);color:#fff;font-size:10px;font-weight:700;letter-spacing:.08em;padding:4px 10px;border-radius:99px}
+.pln{font-size:13px;font-weight:700;letter-spacing:.1em;color:var(--tl);margin-bottom:6px}
+.plpr{font-family:'Lora',serif;font-size:36px;font-weight:700;margin-bottom:4px;display:flex;align-items:baseline;gap:4px}
+.plpr span{font-size:14px;font-weight:400;color:var(--tl);font-family:'Outfit',sans-serif}
+.pld{font-size:13px;color:var(--tl);margin-bottom:20px;line-height:1.6}
+.pldiv{height:1px;background:var(--br);margin-bottom:20px}
+.plf{list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:24px}
+.plf li{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--tm);line-height:1.5}
+.pfc{width:17px;height:17px;border-radius:50%;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700}
+.pfc.y{background:var(--acl);color:var(--ac)}.pfc.n{background:var(--bg);color:var(--tl)}
+.plbtn{width:100%;padding:13px;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;border:none;font-family:'Outfit',sans-serif;transition:all .2s}
+.plb-p{background:var(--ac);color:#fff;box-shadow:0 4px 13px rgba(44,110,90,.26)}
+.plb-p:hover{background:var(--acm);transform:translateY(-1px)}
+.plb-o{background:transparent;color:var(--tx);border:1.5px solid var(--br)}
+.plb-o:hover{border-color:var(--ac);color:var(--ac);background:var(--acl)}
+.pnote{margin-top:34px;background:#fff;border:1px solid var(--br);border-radius:14px;padding:24px 26px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.pnoten{font-family:'Lora',serif;font-size:22px;font-weight:700;color:var(--ac);white-space:nowrap}
+
+/* TRUST */
+#trust{padding:74px 5%;background:#fff;border-top:1px solid var(--br)}
+.trusti{max-width:1100px;margin:0 auto}
+.trustg{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.trustit{text-align:center;padding:22px 13px}
+.tric{font-size:30px;margin-bottom:10px}
+.trh{font-size:15px;font-weight:700;margin-bottom:5px}
+.trp{font-size:12.5px;color:var(--tl);line-height:1.7}
+
+/* FAQ */
+#faq{padding:100px 5%;background:var(--bg)}
+.faqi{max-width:700px;margin:0 auto;text-align:center}
+.faql{margin-top:44px;display:flex;flex-direction:column;gap:9px;text-align:left}
+.faqit{background:#fff;border:1px solid var(--br);border-radius:13px;overflow:hidden}
+.faqq{padding:16px 19px;font-size:14.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;user-select:none}
+.faqq:hover{background:var(--bg)}
+.faqic{width:25px;height:25px;border-radius:50%;background:var(--acl);color:var(--ac);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;transition:transform .25s}
+.faqa{padding:0 19px;max-height:0;overflow:hidden;font-size:13.5px;color:var(--tm);line-height:1.9;transition:max-height .35s ease,padding .35s ease}
+.faqit.open .faqa{max-height:200px;padding:0 19px 16px}
+.faqit.open .faqic{transform:rotate(45deg)}
+
+/* CTA */
+#ctaf{padding:100px 5%;background:linear-gradient(135deg,var(--ac) 0%,#1a4a35 100%);color:#fff;text-align:center;position:relative;overflow:hidden}
+.ctac1{position:absolute;top:-80px;left:-80px;width:400px;height:400px;border-radius:50%;background:rgba(255,255,255,.04);pointer-events:none}
+.ctac2{position:absolute;bottom:-60px;right:-60px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.04);pointer-events:none}
+.ctalbl{font-size:11px;letter-spacing:.15em;font-weight:600;color:rgba(255,255,255,.54);margin-bottom:16px}
+.ctah2{font-family:'Lora',serif;font-size:clamp(28px,4vw,46px);font-weight:700;line-height:1.3;margin-bottom:17px}
+.ctah2 em{font-style:italic;color:rgba(200,230,215,.88)}
+.ctasub{font-size:16px;color:rgba(255,255,255,.6);line-height:1.8;margin-bottom:36px;font-weight:300}
+.ctabtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.bw{background:#fff;color:var(--ac);padding:15px 28px;border-radius:10px;font-size:15px;font-weight:700;border:none;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.14);transition:all .2s;font-family:'Outfit',sans-serif}
+.bw:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(0,0,0,.2)}
+.bg2{background:transparent;color:#fff;padding:15px 24px;border-radius:10px;font-size:15px;font-weight:500;border:1.5px solid rgba(255,255,255,.3);cursor:pointer;transition:all .2s;font-family:'Outfit',sans-serif}
+.bg2:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.5)}
+
+/* FOOTER */
+footer{background:var(--tx);color:rgba(255,255,255,.42);padding:36px 5%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:13px;font-size:12px}
+.flogo{font-family:'Lora',serif;font-size:16px;font-weight:600;color:#fff}
+.flinks{display:flex;gap:21px}
+.flinks a{color:rgba(255,255,255,.36);transition:color .2s}
+.flinks a:hover{color:rgba(255,255,255,.8)}
+
+@media(max-width:900px){
+  .hi{grid-template-columns:1fr}
+  .phonewrap{display:none}
+  .prbg,.whatg,.steps,.featg,.priceg,.trustg{grid-template-columns:1fr}
+  .fc.big{grid-column:span 1;grid-template-columns:1fr}
+  .trustg{grid-template-columns:repeat(2,1fr)}
+  .steps::before{display:none}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nlogo">
+    <div class="nmark">R</div>
+    <div><div class="nname">RELAY</div><div class="nsub">継承設計プラットフォーム</div></div>
+  </div>
+  <button class="nbtn" onclick="document.getElementById('ctaf').scrollIntoView({behavior:'smooth'})">無料で設計をはじめる →</button>
+</nav>
+
+<section id="hero">
+  <!-- 背景: CSSグラデーション（プレビュー用）+ 実ブラウザでは写真が上書き表示 -->
+  <div style="position:absolute;inset:0;z-index:-1;overflow:hidden">
+    <!-- CSSフォールバック: 温かみのある光のグラデーション -->
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 70% 40%, rgba(196,146,42,0.18) 0%, rgba(247,245,240,0) 60%), radial-gradient(ellipse at 30% 70%, rgba(44,110,90,0.10) 0%, rgba(247,245,240,0) 50%), linear-gradient(135deg, #f0ece2 0%, #ede8dc 40%, #e8e2d5 100%)"></div>
+    <!-- 実ブラウザで表示される写真（親子の手・暖かい光） -->
+    <img
+      src="https://images.unsplash.com/photo-1474552226712-ac0f0961a954?auto=format&fit=crop&w=1600&q=75"
+      alt="" aria-hidden="true"
+      style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;filter:blur(2px) brightness(1.05);transform:scale(1.04)"
+      onerror="this.style.display='none'"
+    />
+    <!-- ベージュオーバーレイ -->
+    <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(247,245,240,0.91) 0%,rgba(247,245,240,0.78) 50%,rgba(239,237,230,0.72) 100%)"></div>
+  </div>
+  <div class="hc1"></div><div class="hc2"></div>
+  <div class="hi">
+    <div>
+      <div class="ey"><div class="eydot"></div>終活ではなく、継承。</div>
+      <h1>大切なものを、<br><em>確実に</em>次へ渡す。</h1>
+      <p class="lead">家を買った。NISAをはじめた。事業を立ち上げた。<br>それらは、万が一の時に<strong>家族が迷わない地図</strong>になっているか。<br>RELAYは30〜50代のための、<strong>継承設計プラットフォーム</strong>です。</p>
+      <div class="hbtns">
+        <button class="bp" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">✦ &ensp;2分で設計チェックをはじめる</button>
+        <button class="bs" onclick="document.getElementById('what').scrollIntoView({behavior:'smooth'})">RELAYとは？</button>
+      </div>
+      <div class="hst">
+        <div><div class="stn">年額¥1,980</div><div class="stl">STANDARDプラン</div></div>
+        <div><div class="stn">15+</div><div class="stl">手続きカテゴリ</div></div>
+        <div><div class="stn">10ヶ月</div><div class="stl">全タスク管理期間</div></div>
+      </div>
+    </div>
+    <div class="phonewrap">
+      <div class="phone">
+        <div class="pbar">
+          <div class="pav">R</div>
+          <div style="flex:1"><div class="pbn">RELAY AI</div><div class="pbs">継承設計アドバイザー</div></div>
+          <div class="ponl"></div>
+        </div>
+        <div class="pchat">
+          <div class="aib"><div class="pav" style="width:26px;height:26px;font-size:11px;flex-shrink:0">R</div><div class="aibbl">はじめまして。<br>不動産はお持ちですか？<div style="font-size:10.5px;color:var(--tl);margin-top:3px">名義変更手続きの確認のため</div></div></div>
+          <div class="usrb"><div class="usrbl">自宅（持ち家）があります</div></div>
+          <div class="aib"><div class="pav" style="width:26px;height:26px;font-size:11px;flex-shrink:0">R</div><div class="aibbl">NISA・iDeCoはお持ちですか？</div></div>
+        </div>
+        <div class="pchoices">
+          <div class="pch s"><span style="font-size:15px">📈</span>NISA（新・旧）</div>
+          <div class="pch s"><span style="font-size:15px">🏦</span>iDeCo</div>
+          <div class="pch"><span style="font-size:15px">—</span>特になし</div>
+        </div>
+        <div class="pconf"><div class="pcbtn">次へ進む →</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="prob">
+  <!-- 課題セクション背景 -->
+  <div style="position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none">
+    <!-- CSSフォールバック: ノイズ感のある暗いテクスチャ -->
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 20% 50%, rgba(44,60,46,0.8) 0%,rgba(28,25,23,0) 60%),radial-gradient(ellipse at 80% 30%, rgba(20,30,22,0.6) 0%,rgba(28,25,23,0) 50%)"></div>
+    <!-- 実ブラウザで表示される写真（書類・ストレス・グレースケール） -->
+    <img
+      src="https://images.unsplash.com/photo-1586281380349-632531db7ed4?auto=format&fit=crop&w=1400&q=70"
+      alt="" aria-hidden="true"
+      style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;filter:grayscale(100%) brightness(0.25);opacity:0.55"
+      onerror="this.style.display='none'"
+    />
+  </div>
+  <div class="prbi" style="position:relative;z-index:1">
+    <div class="rev">
+      <span class="slbl lt">THE PROBLEM</span>
+      <h2 class="prbh2">「大変だった」という話しか<br><em>聞いたことがない。</em></h2>
+      <p class="prbsub">親族を亡くした経験者のほぼ全員が「手続きが想像以上に複雑だった」と言う。<br>それは準備がなかったからではなく、<strong style="color:#fff">準備の仕方を誰も教えてくれなかった</strong>から。</p>
+    </div>
+    <div class="prbg">
+      <div class="prbc rev d1"><div class="prbic">🏦</div><div class="prbch">銀行口座が突然凍結される</div><p class="prbcp">死亡が確認されると即座に凍結。生活費の確保や名義変更まで数ヶ月かかることも。事前に把握していないと遺族が途方に暮れる。</p></div>
+      <div class="prbc rev d2"><div class="prbic">📋</div><div class="prbch">手続きの期限を誰も知らない</div><p class="prbcp">相続放棄は3ヶ月、相続税申告は10ヶ月と法律で決まっている。期限超過は取り返しのつかない不利益につながる。</p></div>
+      <div class="prbc rev d3"><div class="prbic">🔐</div><div class="prbch">デジタル資産が消えていく</div><p class="prbcp">暗号資産・投資口座・収益サイト。パスワードがわからず永遠にアクセスできなくなるケースが急増している。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="what">
+  <div class="whati">
+    <div class="whatg">
+      <div class="rev">
+        <div class="whlbl">WHAT IS RELAY</div>
+        <h2 class="whh2">「終活」ではなく、<br><strong>継承設計</strong>という<br>前向きな行為。</h2>
+        <p class="whp">RELAYは「死の準備」をするアプリではありません。あなたが築いた資産・関係・意志を、次の世代へ確実に届けるための<strong>設計ツール</strong>です。</p>
+        <p class="whp">30代で設計し、40代・50代で更新する。それが、家族への最大のプレゼントになります。</p>
+        <div class="tags"><span class="tag">不動産継承</span><span class="tag">NISA / iDeCo</span><span class="tag">デジタル資産</span><span class="tag">事業承継</span><span class="tag">担当者アサイン</span></div>
+      </div>
+      <div class="rev d2">
+        <div class="cmp">
+          <div class="cmph"><div class="cmphc old">従来の「終活」</div><div class="cmphc new">RELAY</div></div>
+          <div class="cmpr"><div class="cmprc old">死の準備</div><div class="cmprc new">バトンパスの設計</div></div>
+          <div class="cmpr"><div class="cmprc old">本人が孤独に取り組む</div><div class="cmprc new">チームで並走する</div></div>
+          <div class="cmpr"><div class="cmprc old">高額・不透明な業者依存</div><div class="cmprc new">セルフ + 必要な専門家だけ</div></div>
+          <div class="cmpr"><div class="cmprc old">60〜70代がターゲット</div><div class="cmprc new">30〜50代の資産形成世代</div></div>
+          <div class="cmpr"><div class="cmprc old">後ろ向き・重い</div><div class="cmprc new">前向き・プロジェクト感覚</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="howi">
+    <div class="rev"><span class="slbl dk">HOW IT WORKS</span><h2 class="sh2">たった3ステップで完成する</h2><p class="ssub">AIとの会話形式で進むので、専門知識は一切不要です。</p></div>
+    <div class="steps">
+      <div class="step rev d1"><div class="stepn sn1">01</div><div class="stepic">💬</div><div class="steph">AIチャットで情報入力</div><p class="stepp">家族構成・不動産・投資・事業について、AIが質問形式でヒアリング。フォームではなく会話のように進みます。</p><span class="stept">所要時間：約2〜5分</span></div>
+      <div class="step rev d2"><div class="stepn sn2">02</div><div class="stepic">📊</div><div class="steph">継承設計レポートが生成</div><p class="stepp">「あなたに必要な手続き一覧」がタイムライン形式で自動生成。各タスクに期限・担当者・必要書類が紐付きます。</p><span class="stept">自動生成：即時</span></div>
+      <div class="step rev d3"><div class="stepn sn3">03</div><div class="stepic">🤝</div><div class="steph">担当者に渡して完了</div><p class="stepp">配偶者・子・士業などにタスクをアサイン。連絡文言も自動生成されるので、残された家族は迷わず動けます。</p><span class="stept">更新：年1回程度</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="feat">
+  <div class="feati">
+    <div class="rev" style="text-align:center"><span class="slbl dk">FEATURES</span><h2 class="sh2">すべての機能が、遺族を助ける</h2></div>
+    <div class="featg">
+      <div class="fc big rev">
+        <div>
+          <div class="fic w">⟶</div>
+          <h3 class="fch">タイムライン・カレンダー</h3>
+          <p style="font-size:13.5px;color:rgba(255,255,255,.72);line-height:1.8;margin-bottom:13px">死後の手続きを「即日〜10ヶ月」で時系列に可視化。各タスクに担当者・期限・必要書類が紐付いているので、遺族は迷わず動けます。</p>
+          <ul class="fcul"><li>即日〜10ヶ月を5フェーズに分けて表示</li><li>各タスクに担当者を自動アサイン</li><li>期限超過アラート通知</li></ul>
+        </div>
+        <div class="tlvis">
+          <div class="tlr"><div class="tld" style="background:#ef4444"></div><div class="tlph">即日〜3日</div><div class="tltk">死亡診断書・葬儀手配</div><div class="tlow">配偶者</div></div>
+          <div class="tlr"><div class="tld" style="background:#f97316"></div><div class="tlph">〜1週間</div><div class="tltk">銀行口座・公共料金通知</div><div class="tlow">配偶者</div></div>
+          <div class="tlr"><div class="tld" style="background:#eab308"></div><div class="tlph">〜1ヶ月</div><div class="tltk">遺言書開示・財産調査</div><div class="tlow">司法書士</div></div>
+          <div class="tlr"><div class="tld" style="background:#22c55e"></div><div class="tlph">〜10ヶ月</div><div class="tltk">相続税申告</div><div class="tlow">税理士</div></div>
+        </div>
+      </div>
+      <div class="fc rev d1"><div class="fic y">🔐</div><h3 class="fch">経済活動 Vault</h3><p class="fcp">投資口座・不動産・事業・デジタル資産を一元管理。暗号化されたVaultに登録することで、相続人がスムーズにアクセスできます。</p></div>
+      <div class="fc rev d2"><div class="fic g">✉</div><h3 class="fch">事前メッセージ設計</h3><p class="fcp">配偶者・子供・士業・各金融機関への連絡文言を事前に作成。AIが状況に合わせて最適な文言を自動生成します。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="price">
+  <div class="pricei">
+    <div class="rev"><span class="slbl dk">PRICING</span><h2 class="sh2">保険に加える、新しい安心</h2><p class="ssub">サブスクなし。一度設計したら、更新まで費用はかかりません。</p></div>
+    <div class="priceg">
+      <div class="pcard rev d1">
+        <div class="pln">BASIC</div>
+        <div class="plpr">¥0<span>無料</span></div>
+        <p class="pld">まず試してみたい方へ</p>
+        <div class="pldiv"></div>
+        <ul class="plf">
+          <li><span class="pfc y">✓</span>AIオンボーディング</li>
+          <li><span class="pfc y">✓</span>設計レポート（閲覧のみ）</li>
+          <li><span class="pfc y">✓</span>基本タスク15件</li>
+          <li><span class="pfc n">—</span>担当者アサイン</li>
+          <li><span class="pfc n">—</span>Vault（資産登録）</li>
+          <li><span class="pfc n">—</span>メッセージテンプレート</li>
+        </ul>
+        <button class="plbtn plb-o">無料ではじめる</button>
+      </div>
+      <div class="pcard rec rev d2">
+        <div class="pbadge">おすすめ</div>
+        <div class="pln">STANDARD</div>
+        <div class="plpr">¥1,980<span>/ 年（月換算165円）</span></div>
+        <p class="pld">ほとんどの方はこれで完結</p>
+        <div class="pldiv"></div>
+        <ul class="plf">
+          <li><span class="pfc y">✓</span>全タスク100件以上</li>
+          <li><span class="pfc y">✓</span>担当者10名までアサイン</li>
+          <li><span class="pfc y">✓</span>Vault（資産登録 無制限）</li>
+          <li><span class="pfc y">✓</span>メッセージテンプレート10件</li>
+          <li><span class="pfc y">✓</span>年1回更新リマインダー</li>
+          <li><span class="pfc n">—</span>AIメッセージ自動生成</li>
+        </ul>
+        <button class="plbtn plb-p">今すぐ設計をはじめる</button>
+      </div>
+      <div class="pcard rev d3">
+        <div class="pln">PREMIUM</div>
+        <div class="plpr">¥4,980<span>/ 年（月換算415円）</span></div>
+        <p class="pld">不動産・事業・複合資産をお持ちの方</p>
+        <div class="pldiv"></div>
+        <ul class="plf">
+          <li><span class="pfc y">✓</span>STANDARDの全機能</li>
+          <li><span class="pfc y">✓</span>AIメッセージ自動生成</li>
+          <li><span class="pfc y">✓</span>担当者 無制限</li>
+          <li><span class="pfc y">✓</span>士業マッチング（優先紹介）</li>
+          <li><span class="pfc y">✓</span>freee / GigKeeper連携</li>
+          <li><span class="pfc y">✓</span>Vault暗号化強化</li>
+        </ul>
+        <button class="plbtn plb-o">PREMIUMをはじめる</button>
+      </div>
+    </div>
+    <div class="pnote rev">
+      <div style="font-size:20px">💡</div>
+      <div style="flex:1;min-width:200px"><div style="font-size:14px;font-weight:700;margin-bottom:4px">従来の相続手続き代行：30〜80万円</div><div style="font-size:13px;color:var(--tm)">司法書士・行政書士に任せきりにしていた部分の大半を、RELAYで自己処理できます。本当に必要な専門家だけに依頼する設計。</div></div>
+      <div class="pnoten">¥1,980 で実現</div>
+    </div>
+  </div>
+</section>
+
+<section id="trust">
+  <div class="trusti">
+    <div class="trustg">
+      <div class="trustit rev d1"><div class="tric">🔒</div><div class="trh">SSL暗号化通信</div><p class="trp">全データは暗号化されて保存。第三者への情報提供は一切行いません。</p></div>
+      <div class="trustit rev d2"><div class="tric">📝</div><div class="trh">法的情報の明示</div><p class="trp">手続きガイドは一般的な情報提供です。個別の法的判断は専門家（弁護士・司法書士・税理士）へのご相談をお勧めします。</p></div>
+      <div class="trustit rev d3"><div class="tric">🔄</div><div class="trh">いつでも更新可能</div><p class="trp">転居・資産変更・家族構成の変化に合わせて、いつでも内容を更新できます。</p></div>
+      <div class="trustit rev d4"><div class="tric">📱</div><div class="trh">スマホ対応</div><p class="trp">PC・スマートフォン・タブレット、どのデバイスからでもアクセスできます。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="faqi">
+    <div class="rev"><span class="slbl dk">FAQ</span><h2 class="sh2">よくあるご質問</h2></div>
+    <div class="faql">
+      <div class="faqit rev"><div class="faqq" onclick="tf(this)">終活とどう違うのですか？<div class="faqic">+</div></div><div class="faqa">終活は「死後の片付け」を主眼としたサービスが多く、後ろ向きな印象があります。RELAYは「自分が築いた資産・関係・意志を次世代へ正確に渡すための設計」であり、30代からの前向きなライフプランニングとして位置づけています。</div></div>
+      <div class="faqit rev"><div class="faqq" onclick="tf(this)">一度設定したら何年も使えますか？<div class="faqic">+</div></div><div class="faqa">はい。一括払いのため追加費用はかかりません。転居・資産変更・家族構成の変化があった場合に更新していただく形です。STANDARDプランでは年1回の更新リマインダーをお送りします。</div></div>
+      <div class="faqit rev"><div class="faqq" onclick="tf(this)">Vaultの情報は安全ですか？<div class="faqic">+</div></div><div class="faqa">全データはAES-256暗号化で保存されます。Vault情報は本人認証なしにアクセスできない設計です。死後の開示については、事前に指定した相続人への安全な引き渡し手順をご案内します。</div></div>
+      <div class="faqit rev"><div class="faqq" onclick="tf(this)">生命保険の契約と一緒に加入できますか？<div class="faqic">+</div></div><div class="faqa">保険代理店・FP経由でのRELAYご紹介プログラムを準備中です。生命保険の加入タイミングは「万が一を考える唯一の機会」でもあるため、セットでの活用を推奨しています。</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="ctaf">
+  <div class="ctac1"></div><div class="ctac2"></div>
+  <div class="rev">
+    <div class="ctalbl">GET STARTED TODAY</div>
+    <h2 class="ctah2">設計は、今日がいちばん<br><em>早い日。</em></h2>
+    <p class="ctasub">2分間のチェックで、あなたに必要な継承設計が明らかになります。<br>専門知識は不要。AIが会話形式でガイドします。</p>
+    <div class="ctabtns">
+      <button class="bw">✦ &ensp;無料で継承チェックをはじめる</button>
+      <button class="bg2">料金プランを見る</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div><div class="flogo">RELAY</div><div style="margin-top:4px">© 2026 RELAY. 継承設計プラットフォーム</div></div>
+  <div class="flinks"><a href="relay-legal.html#terms">利用規約</a><a href="relay-legal.html#privacy">プライバシーポリシー</a><a href="relay-legal.html#tokusho">特定商取引法に基づく表記</a><a href="/cdn-cgi/l/email-protection#076e6961684775626b667e296d77">お問い合わせ</a></div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+const ob = new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('vis')}),{threshold:.1});
+document.querySelectorAll('.rev').forEach(el=>ob.observe(el));
+function tf(el){const it=el.parentElement,op=it.classList.contains('open');document.querySelectorAll('.faqit').forEach(i=>i.classList.remove('open'));if(!op)it.classList.add('open')}
+document.querySelectorAll('.plbtn,.bw,.b
